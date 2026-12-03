@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "مساعد الأكواد"
+description = "مساعد برمجي عربي يشرح الحلول ويولّد أمثلة عملية عبر خادم خلفي آمن وتكامل Gemini المُدار، مع رفض طلبات تجاوز صلاحيات الأنظمة ووسائل الحماية."
+version = "1.0.0"
+id = "artifacts/coding-assistant"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22981
+
+[services.development]
+run = "pnpm --filter @workspace/coding-assistant run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/coding-assistant", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/coding-assistant/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22981"
+BASE_PATH = "/"

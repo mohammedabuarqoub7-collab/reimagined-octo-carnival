@@ -1,0 +1,17 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "5Fnzl3uwMI9y8xnLjt-zt"
+uri = "file://.local/conversation-workspace/files/attached_assets/chatbot_1796245477661.html"
+type = "html"
+title = "مساعد الأكواد التعليمي"
+description = "نسخة HTML المعدلة: أمثلة تعليمية لـ JavaScript وPython وHTML وCSS، مع رفض طلبات تجاوز الحماية. تعمل كمحاكاة محلية ولا تتصل بنموذج فعلي."
+logical_id = "5c5f8c59-f8bf-458f-a4a8-4119bfd05b15"
+content_hash = "sha256:5645c05f9656b226a3b5d508adc18ce87c8674113eb1cb02e98ce037e2cb8ce0"
+size = 43349
+mtime_ms = 1796245653851
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/conversation:2fb99d8a-5345-4815-93b0-e217fbeb9617/5c5f8c59-f8bf-458f-a4a8-4119bfd05b15/250e1d94-6dc9-4eb8-b3d5-d998ec8355df"
+storage_version_token = "1796245690418278"
+content_type = "text/html"
+source_uri = "file://attached_assets/chatbot_1796245477661.html"
