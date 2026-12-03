@@ -1,0 +1,143 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: chat
+    description: AI coding assistant operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /chat/status:
+    get:
+      operationId: getChatStatus
+      tags: [chat]
+      summary: Get chat service status
+      description: Returns the selected model and whether its server-side configuration is present
+      responses:
+        "200":
+          description: Chat service status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatStatus"
+  /chat:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Generate an assistant response
+      description: Sends a user prompt and bounded conversation history to the coding assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: Assistant response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatOutput"
+        "400":
+          description: Invalid message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Rate limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: AI provider request failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ChatStatus:
+      type: object
+      properties:
+        ready:
+          type: boolean
+        provider:
+          type: string
+        model:
+          type: string
+      required:
+        - ready
+        - provider
+        - model
+    ChatHistoryMessage:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+          minLength: 1
+          maxLength: 12000
+      required:
+        - role
+        - content
+    ChatInput:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 12000
+        history:
+          type: array
+          maxItems: 16
+          items:
+            $ref: "#/components/schemas/ChatHistoryMessage"
+      required:
+        - message
+        - history
+    ChatOutput:
+      type: object
+      properties:
+        reply:
+          type: string
+      required:
+        - reply
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+

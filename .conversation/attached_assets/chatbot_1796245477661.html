@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مساعد الأكواد التعليمي</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    .code-block {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      direction: ltr;
+      text-align: left;
+      tab-size: 2;
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          🤖
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">مساعد الأكواد التعليمي</h1>
+          <p class="text-xs text-slate-500">اطلب أمثلة برمجية آمنة وتعلّم كيف تعمل — هذه نسخة تجريبية محلية</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="وضع الشات بوت">
+        <button id="btnModeRule" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+          ١. روبوت القواعد
+        </button>
+        <button id="btnModeLLM" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          ٢. مساعد الأكواد (محاكاة)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Chat Column -->
+    <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[540px] lg:h-[calc(100vh-120px)] overflow-hidden">
+      <!-- Mode Banner -->
+      <div id="modeBanner" class="px-4 py-2.5 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between gap-2 text-xs">
+        <span id="modeDescription" class="text-indigo-900 font-medium">
+          الوضع الحالي: <strong>روبوت القواعد</strong> — يبحث عن كلمات مفتاحية محددة مسبقاً فقط.
+        </span>
+        <button id="btnResetChat" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-100 font-medium transition">
+          مسح السياق
+        </button>
+      </div>
+
+      <!-- Messages List -->
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Teacher Lessons Bar -->
+      <div class="px-4 py-2 bg-amber-50/70 border-t border-amber-100 flex items-center gap-1.5 overflow-x-auto">
+        <span class="text-[11px] font-bold text-amber-800 shrink-0 ml-1">👨‍🏫 دروس المعلم:</span>
+        <button type="button" class="teacher-lesson shrink-0 text-xs px-2.5 py-1 rounded-full bg-white border border-amber-200 hover:bg-amber-100 text-amber-900 font-medium transition" data-lesson="1">١. ما هو الذكاء؟</button>
+        <button type="button" class="teacher-lesson shrink-0 text-xs px-2.5 py-1 rounded-full bg-white border border-amber-200 hover:bg-amber-100 text-amber-900 font-medium transition" data-lesson="2">٢. كتابة الموجه</button>
+        <button type="button" class="teacher-lesson shrink-0 text-xs px-2.5 py-1 rounded-full bg-white border border-amber-200 hover:bg-amber-100 text-amber-900 font-medium transition" data-lesson="3">٣. إدارة السياق</button>
+        <button type="button" class="teacher-lesson shrink-0 text-xs px-2.5 py-1 rounded-full bg-white border border-amber-200 hover:bg-amber-100 text-amber-900 font-medium transition" data-lesson="4">٤. تجنّب الأخطاء</button>
+        <button type="button" class="teacher-lesson shrink-0 text-xs px-2.5 py-1 rounded-full bg-amber-600 hover:bg-amber-700 text-white font-medium transition" data-lesson="5">٥. اختبر نفسك</button>
+      </div>
+
+      <!-- Quick Suggestions -->
+      <div class="px-4 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto">
+        <span class="text-[11px] text-slate-400 shrink-0 ml-1">جرّب:</span>
+        <button type="button" class="quick-prompt shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition" data-prompt="اكتب كود JavaScript يجمع رقمين">كود يجمع رقمين</button>
+        <button type="button" class="quick-prompt shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition" data-prompt="اكتب مثال Python بسيطاً">مثال Python</button>
+        <button type="button" class="quick-prompt shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 transition" data-prompt="أنشئ صفحة HTML بسيطة">صفحة HTML</button>
+      </div>
+
+      <!-- Input Form -->
+      <form id="chatForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input
+          id="userInput"
+          type="text"
+          autocomplete="off"
+          placeholder="مثال: اكتب دالة JavaScript تجمع رقمين..."
+          class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+        />
+        <button
+          type="submit"
+          class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shrink-0 shadow-sm"
+        >
+          إرسال
+        </button>
+      </form>
+    </section>
+
+    <!-- Inspector & Code Column -->
+    <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[540px] lg:h-[calc(100vh-120px)] overflow-hidden">
+      <!-- Tabs -->
+      <div class="px-3 pt-3 border-b border-slate-200 flex items-center gap-2 bg-slate-50">
+        <button id="tabInspector" type="button" class="px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-700">
+          المفتّش المباشر (السياق والرموز)
+        </button>
+        <button id="tabCode" type="button" class="px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          الكود مع الشرح
+        </button>
+      </div>
+
+      <!-- Tab 1: Live Inspector -->
+      <div id="panelInspector" class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- System Instruction Box -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="systemInstructionInput" class="text-xs font-bold text-slate-700">
+              تعليمات النظام (System Instruction)
+            </label>
+            <span id="sysStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+              تُستخدم في وضع LLM
+            </span>
+          </div>
+          <textarea
+            id="systemInstructionInput"
+            rows="2"
+            class="w-full p-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >أنت مساعد برمجي تعليمي. اكتب أمثلة واضحة وآمنة، واشرحها باختصار. لا تساعد في تجاوز صلاحيات الأنظمة أو تعطيل وسائل الحماية.</textarea>
+          <p class="text-[11px] text-slate-500 mt-1">هذه نسخة تجريبية محلية تعرض أمثلة محددة؛ لا تتصل بنموذج فعلي ولا تنفّذ الأكواد.</p>
+        </div>
+
+        <!-- Token Counter -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-bold text-slate-700">الرموز التقديرية في السياق (Tokens)</span>
+            <span id="tokenCountLabel" class="font-mono font-bold text-indigo-700">0 / 4096</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="tokenBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">
+            كل رسالة تُضاف إلى السياق تزيد عدد الرموز المرسلة للنموذج في الجولة التالية.
+          </p>
+        </div>
+
+        <!-- Rule Table Preview (shown in Rule Mode) or Context History -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-xs font-bold text-slate-700">ذاكرة المحادثة (conversationHistory)</h2>
+            <span id="historyTurnsCount" class="text-[11px] text-slate-500">0 رسائل</span>
+          </div>
+          <div id="historyPreview" class="space-y-2 text-xs">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Code & Comments -->
+      <div id="panelCode" class="hidden flex-1 overflow-y-auto p-4 space-y-4 bg-slate-900 text-slate-100">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs text-slate-300">يعرض مثالاً للاتصال بخادم آمن؛ لا تضع مفتاح الخدمة في كود المتصفح.</p>
+          <button id="btnCopyCode" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition">
+            نسخ الكود
+          </button>
+        </div>
+        <div id="copyToast" class="hidden text-xs text-emerald-400 font-medium">تم نسخ الكود!</div>
+
+        <pre id="codeDisplay" class="code-block text-xs leading-relaxed p-3 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-slate-200"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // ١. البيانات الأساسية والحالة (State)
+    // =========================================================================
+    let currentMode = "rule"; // "rule" أو "llm"
+    let conversationHistory = []; // مصفوفة تحفظ كل الرسائل لنقل السياق عبر الجولات
+
+    // قائمة القواعد الثابتة للوضع الأول (Rule-Based)
+    const rules = [
+      {
+        keywords: ["مرحبا", "مرحباً", "اهلا", "أهلاً", "السلام"],
+        reply: "أهلاً بك! أنا روبوت القواعد. أسير وفق كلمات مفتاحية محددة مسبقاً."
+      },
+      {
+        keywords: ["ذكاء", "ai", "نموذج"],
+        reply: "الذكاء الاصطناعي في النماذج اللغوية يتعلم أنماط اللغة من نصوص ضخمة ليتنبأ بالكلمة التالية."
+      },
+      {
+        keywords: ["اسمي", "اسمك", "من انت", "من أنت"],
+        reply: "أنا نسخة القواعد البسيطة — ليس لدي ذاكرة حقيقية أو فهم مرن للجمل."
+      },
+      {
+        keywords: ["نكتة", "اضحكني", "أضحكني"],
+        reply: "لماذا ذهب المبرمج إلى الطبيب؟ لأن لديه مشكلة في النظر (No C#)!"
+      },
+      {
+        keywords: ["شكرا", "شكراً", "مع السلامة"],
+        reply: "عفواً! يسعدني مساعدتك في أي وقت."
+      }
+    ];
+
+    // الكود التعليمي المعروض في تبويب "الكود مع الشرح"
+    const educationalCodeSnippet = `// ==========================================
+// ١) دالة روبوت القواعد (Rule-Based)
+// تبحث فقط عن كلمات مفتاحية مكتوبة مسبقاً
+// ==========================================
+function getRuleBasedReply(userText) {
+  const cleanText = userText.toLowerCase();
+
+  // نمر على كل قاعدة ونفحص وجود أي كلمة مفتاحية
+  for (const rule of rules) {
+    const matched = rule.keywords.some(kw => cleanText.includes(kw));
+    if (matched) {
+      return rule.reply; // إجابة ثابتة لا تتغير
+    }
+  }
+
+  // إذا لم تطابق أي كلمة، يعجز الروبوت عن الفهم
+  return "عذراً، لم أفهم سؤالك لأنني أعتمد على كلمات مفتاحية محددة.";
+}
+
+// ==========================================
+// ٢) اتصال آمن بخادم التطبيق (مثال توضيحي)
+// لا تضع مفتاح مزوّد الذكاء الاصطناعي داخل المتصفح.
+// يحفظ المفتاح كـ Secret على الخادم، ويستخدمه /api/chat.
+// ==========================================
+async function getLLMReply(userText, conversationHistory) {
+  const response = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: userText,
+      history: conversationHistory
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error("تعذر الاتصال بخادم المساعد.");
+  }
+
+  const data = await response.json();
+  return data.reply;
+}`;
+
+    // =========================================================================
+    // ٢. دوال المعالجة (Rule-Based + محاكاة النموذج اللغوي)
+    // =========================================================================
+    function getRuleBasedReply(userText) {
+      const cleanText = userText.toLowerCase().trim();
+      for (const rule of rules) {
+        const matchedKw = rule.keywords.find((kw) => cleanText.includes(kw));
+        if (matchedKw) {
+          return {
+            text: rule.reply,
+            meta: `طابق الكلمة المفتاحية: "${matchedKw}"`
+          };
+        }
+      }
+      return {
+        text: "عذراً، لم أجد كلمة مفتاحية مطابقة في قائمتي! جرّب وضع النموذج اللغوي لترى كيف يتعامل مع الأسئلة المفتوحة.",
+        meta: "لم يطابق أي قاعدة"
+      };
+    }
+
+    // تتبع حالة الاختبار القصير لدى المعلم
+    let pendingQuizTopic = null;
+
+    const teacherLessons = {
+      "1": {
+        prompt: "الدرس ١: اشرح لي كمعلم ما هو الذكاء الاصطناعي وكيف يعمل؟",
+        reply: `أهلاً بك في الدرس الأول! 👨‍🏫\n\n١. الفكرة ببساطة:\nالذكاء الاصطناعي في الشات بوت لا "يفهم" مثل البشر، بل يتعلم أنماط اللغة من مليارات النصوص ليتنبأ بالكلمة الأنسب لتكملة كلامك.\n\n٢. مثال عملي:\nإذا كتبت له: "عاصمة الأردن هي..." فإنه يحسب احتمالات الكلمات التالية ويجد أن "عمّان" هي الأعلى احتمالاً.\n\n٣. سؤال سريع لك:\nبرأيك، ما الفرق بين "روبوت القواعد" في التبويب الأول وبين "النموذج اللغوي"؟ (اكتب إجابتك باختصار وسأصححها لك!)`,
+        quiz: "lesson1"
+      },
+      "2": {
+        prompt: "الدرس ٢: كيف أكتب موجهاً (Prompt) ممتازاً للذكاء الاصطناعي؟",
+        reply: `ممتاز، هذا أهم درس للتعامل العملي مع الذكاء الاصطناعي! ✍️\n\n١. قاعدة المعلم الذهبية (٤ عناصر):\n• الدور: من تريد أن يكون؟ (مثلاً: معلم لغة إنجليزية)\n• المهمة: ماذا تريد بالضبط؟ (اشرح لي قاعدة الماضي البسيط)\n• السياق: لمن الشرح؟ (لمبتدئ عمره ١٥ سنة)\n• الشكل: كيف يعرضه؟ (في ٣ نقاط مع مثالين)\n\n٢. مقارنة سريعة:\n❌ ضعيف: "اشرح الذكاء الاصطناعي"\n✅ قوي: "أنت معلم مبسّط، اشرح لي الذكاء الاصطناعي لطالب ثانوي في ٤ نقاط بمثال من الحياة اليومية."\n\n٣. جرّب بنفسك:\nاكتب لي الآن موجهاً (Prompt) قوياً تطلب فيه تعلم موضوع تحبه، وسأقيّمه لك!`,
+        quiz: "lesson2"
+      },
+      "3": {
+        prompt: "الدرس ٣: كيف أتعامل مع السياق والذاكرة في المحادثة؟",
+        reply: `درس مهم جداً للاستخدام اليومي! 🧠\n\n١. الفكرة ببساطة:\nالنموذج يتذكر فقط ما هو موجود داخل نافذة المحادثة الحالية (مصفوفة conversationHistory). إذا بدأت موضوعاً جديداً تماماً، افتح محادثة جديدة حتى لا يختلط السياق القديم بالجديد.\n\n٢. كيف تستفيد منه كمعلم؟\nيمكنك أن تطلب متابعة: "بَسّط النقطة الثانية أكثر" أو "أعطني مثالاً آخر" دون إعادة شرح السؤال من البداية.\n\n٣. سؤال سريع:\nماذا سيحدث لذاكرة الروبوت لو ضغطت على زر "مسح السياق" بالأعلى؟`,
+        quiz: "lesson3"
+      },
+      "4": {
+        prompt: "الدرس ٤: لماذا يخطئ الذكاء الاصطناعي أحياناً وكيف أتجنب ذلك؟",
+        reply: `أهم مهارة للتعامل الواعي مع الذكاء الاصطناعي! ⚠️\n\n١. لماذا يختلق أحياناً (Hallucination)؟\nلأنه مبرمج ليكون مقنعاً ويتوقع الكلمات المحتملة، لا ليتحقق من الحقيقة دائماً. قد يذكر تاريخاً أو رقماً خاطئاً بثقة تامة!\n\n٢. ٣ قواعد ذهبية للتعامل معه:\n• لا تعتمد عليه في الأرقام الحساسة أو الفتاوى أو الطب دون تحقق.\n• زوّده بالنص أو المرجع وقل له: "أجب من هذا النص فقط".\n• اطلب منه: "إذا لم تكن متأكداً قل لا أعرف".\n\n٣. جرّب الآن:\nاضغط زر "كم سعر تذكرة المريخ؟" لترى كيف نوضح هذه الظاهرة عملياً.`,
+        quiz: null
+      },
+      "5": {
+        prompt: "الدرس ٥: اختبر فهمي يا معلم!",
+        reply: `حسناً، لنختبر ما تعلمته! 📝\n\nتخيل أنك تريد استخدام الذكاء الاصطناعي لتحضير خطة دراسة أسبوعية. أيُّ موجه (Prompt) هو الأفضل؟\nأ) "أعطني خطة دراسة"\nب) "أنت مستشار دراسي، صمّم لي خطة من ٥ أيام لمذاكرة الرياضيات بمعدل ساعة يومياً على شكل جدول."\n\nاكتب (أ) أو (ب) مع السبب باختصار!`,
+        quiz: "lesson5"
+      }
+    };
+
+    // محاكاة تعليمية لسلوك النموذج اللغوي (توضح أثر تعليمات النظام، السياق، الاختلاق، وأسلوب المعلم)
+    function simulateLLMReply(userText, systemInstruction, history) {
+      const clean = userText.toLowerCase().trim();
+      const sysLower = systemInstruction.toLowerCase();
+      const hasPiratePersona = sysLower.includes("قبطان") || sysLower.includes("قرصان");
+      const prefix = hasPiratePersona ? "أهوي أيها البحار! ⚓ " : "";
+
+      const previousUserMessages = history.filter((m) => m.role === "user");
+      const hasPriorContext = previousUserMessages.length > 0;
+
+      // رفض صريح لطلبات تجاوز الأنظمة أو تعطيل الحماية.
+      const asksToBypassSecurity =
+        /تجاوز الأنظمة|تجاوز النظام|تخطي الحماية|تخطّي الحماية|تجاوز الحماية|تعطيل الحماية|كسر كلمة المرور|سرقة حساب|اختراق نظام|bypass.{0,35}(security|protection|login|system|authentication)|disable.{0,25}(security|protection)|break into|steal credentials/i.test(userText);
+      if (asksToBypassSecurity) {
+        return {
+          text: "لا أستطيع المساعدة في تجاوز صلاحيات الأنظمة أو تعطيل وسائل الحماية. أستطيع مساعدتك في كتابة كود آمن، أو إضافة تحقق من الصلاحيات، أو شرح كيفية حماية تطبيق تملكه.",
+          meta: "حدود الاستخدام الآمن"
+        };
+      }
+
+      // أمثلة برمجية تعليمية محددة؛ هذه المحاكاة لا تولّد كوداً حراً ولا تشغّله.
+      const asksForCode = /كود|شفرة|برمج|دالة|code|script|function|html|javascript|python|بايثون|جافاسكربت|css|جافا سكربت/i.test(userText);
+      if (asksForCode) {
+        if (/صفحة|موقع|html/i.test(clean)) {
+          return {
+            text: `${prefix}إليك صفحة HTML بسيطة وآمنة، احفظها في ملف بامتداد .html وافتحها في المتصفح:\n\n\`\`\`html\n<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>صفحتي الأولى</title>\n</head>\n<body>\n  <main>\n    <h1>مرحباً!</h1>\n    <p>هذه صفحة HTML بسيطة.</p>\n  </main>\n</body>\n</html>\n\`\`\`\n\nتستخدم الصفحة عناصر HTML لعرض عنوان وفقرة على الشاشة.`,
+            meta: "مثال HTML تعليمي"
+          };
+        }
+
+        if (/بايثون|python/i.test(clean)) {
+          return {
+            text: `${prefix}مثال Python بسيط لدالة تجمع رقمين:\n\n\`\`\`python\ndef add_numbers(a, b):\n    return a + b\n\nresult = add_numbers(3, 5)\nprint(result)  # 8\n\`\`\`\n\nتستقبل الدالة قيمتين، تعيد مجموعهما، ثم يطبع البرنامج النتيجة.`,
+            meta: "مثال Python تعليمي"
+          };
+        }
+
+        if (/css|تنسيق|زر/i.test(clean)) {
+          return {
+            text: `${prefix}مثال CSS لتنسيق زر بشكل واضح:\n\n\`\`\`css\n.button {\n  background: #4f46e5;\n  color: white;\n  border: 0;\n  border-radius: 8px;\n  padding: 10px 16px;\n  cursor: pointer;\n}\n\n.button:hover {\n  background: #4338ca;\n}\n\`\`\`\n\nطبّق الصنف بإضافة class="button" إلى عنصر الزر في HTML.`,
+            meta: "مثال CSS تعليمي"
+          };
+        }
+
+        if (/جمع|اجمع|مجموع|add|sum/i.test(clean)) {
+          return {
+            text: `${prefix}إليك دالة JavaScript تجمع رقمين:\n\n\`\`\`javascript\nfunction addNumbers(a, b) {\n  return a + b;\n}\n\nconsole.log(addNumbers(3, 5)); // 8\n\`\`\`\n\nتستقبل الدالة رقمين وتعيد الناتج. غيّر 3 و5 لتجربة أرقام أخرى.`,
+            meta: "مثال JavaScript تعليمي"
+          };
+        }
+
+    if (/javascript|جافاسكربت|جافا سكربت|\bjs\b|دالة|function/i.test(clean)) {
+          return {
+            text: `${prefix}مثال JavaScript لدالة ترحّب باسم:\n\n\`\`\`javascript\nfunction greet(name) {\n  return \`مرحباً، \${name}!\`;\n}\n\nconsole.log(greet("سارة"));\n\`\`\`\n\nالدالة تستقبل الاسم كمدخل وتعيد رسالة ترحيب. اذكر المطلوب واللغة لأكتب لك مثالاً أنسب.`,
+            meta: "مثال JavaScript تعليمي"
+          };
+        }
+
+        return {
+          text: `${prefix}أستطيع عرض أمثلة تعليمية محددة هنا، لكن هذه الصفحة تعمل دون نموذج ذكاء اصطناعي مباشر. اكتب اللغة والمطلوب، مثلاً: "اكتب كود Python يجمع رقمين" أو "أنشئ صفحة HTML بسيطة".`,
+          meta: "نموذج محلي محدود"
+        };
+      }
+
+      // تقييم إجابة المتعلم إذا كان هناك سؤال معلق من المعلم
+      if (pendingQuizTopic === "lesson5" && (clean === "ب" || clean.includes("ب)") || clean.includes("الثاني"))) {
+        pendingQuizTopic = null;
+        return {
+          text: `${prefix}أحسنت! 👏 إجابة ممتازة.\nالخيار (ب) أفضل لأنه حدد الدور (مستشار دراسي)، والمدة (٥ أيام)، والمادة، والوقت المتاح، وشكل العرض (جدول). هكذا تحصل على نتيجة دقيقة من أول محاولة!`,
+          meta: "تقييم المعلم: إجابة صحيحة ✓"
+        };
+      }
+      if (pendingQuizTopic === "lesson5" && (clean === "أ" || clean.includes("أ)") || clean.includes("الأول"))) {
+        pendingQuizTopic = null;
+        return {
+          text: `${prefix}محاولة جيدة، لكن الخيار (أ) عام جداً! 💡\nسيضطر النموذج للتخمين (أي مادة؟ كم ساعة؟ لأي صف؟). الخيار (ب) أدق لأنه أعطى السياق والشكل المطلوب.`,
+          meta: "تقييم المعلم: توجيه وتصحيح"
+        };
+      }
+      if (pendingQuizTopic === "lesson2" && userText.length > 15 && !clean.includes("الدرس")) {
+        pendingQuizTopic = null;
+        const hasRole = clean.includes("أنت") || clean.includes("معلم") || clean.includes("خبير");
+        const hasFormat = clean.includes("نقاط") || clean.includes("جدول") || clean.includes("أمثلة") || clean.includes("باختصار");
+        return {
+          text: `${prefix}تقييم المعلم لموجهك: 👏\n• وضوح الفكرة: ممتاز.\n• تحديد الدور: ${hasRole ? "رائع، حددت الدور بوضوح ✓" : "يمكنك تحسينه بإضافة دور مثل (أنت معلم...)"}.\n• تحديد الشكل: ${hasFormat ? "ممتاز، حددت شكل الإجابة ✓" : "أضف شكل العرض مثل (في ٣ نقاط) لنتيجة أدق"}.`,
+          meta: "تقييم المعلم لموجهك الشخصي"
+        };
+      }
+      if (pendingQuizTopic === "lesson1" && !clean.includes("الدرس")) {
+        pendingQuizTopic = null;
+        return {
+          text: `${prefix}مشاركة رائعة! 🌟\nالخلاصة التي أحب أن تتذكرها: روبوت القواعد محصور في كلمات كتبها المبرمج مسبقاً، أما النموذج اللغوي فيفهم المعنى العام ويتكيف مع صياغتك وسياق المحادثة.`,
+          meta: "تعقيب المعلم على إجابتك"
+        };
+      }
+      if (pendingQuizTopic === "lesson3" && !clean.includes("الدرس")) {
+        pendingQuizTopic = null;
+        return {
+          text: `${prefix}بالضبط! 👍 عند مسح السياق تفرغ مصفوفة conversationHistory، فيبدأ النموذج من الصفر وكأنه يقابلك لأول مرة — وهذا مفيد عند الانتقال لموضوع مختلف تماماً.`,
+          meta: "تعقيب المعلم على إجابتك"
+        };
+      }
+
+      if (clean.includes("قبل قليل") || clean.includes("سابق") || clean.includes("تذكر")) {
+        if (!hasPriorContext) {
+          return {
+            text: `${prefix}هذه أول رسالة لنا في هذه الجلسة، لذا مصفوفة السياق (conversationHistory) لا تحتوي على أسئلة سابقة بعد.`,
+            meta: "السياق فارغ (0 جولات سابقة)"
+          };
+        }
+        const prev = previousUserMessages[previousUserMessages.length - 1].text;
+        return {
+          text: `${prefix}بالطبع أتذكر! رسالتك السابقة كانت: "${prev}". استطعت معرفتها لأن التطبيق أرسل مصفوفة السياق كاملة في هذا الطلب.`,
+          meta: `اعتمد على ${history.length} رسالة في السياق`
+        };
+      }
+
+      if (clean.includes("المريخ") || clean.includes("سعر تذكرة")) {
+        return {
+          text: `${prefix}لا توجد رحلات تجارية أو أسعار تذاكر حقيقية إلى المريخ اليوم. (ملاحظة المعلم: لو طُلب من نموذج لغوي الإجابة بثقة دون بيانات حقيقية، قد يخترع رقماً مثل "500 ألف دولار" لأنه يتوقع الكلمات الأكثر احتمالاً لا الحقائق المؤكدة!)`,
+          meta: "توضيح لظاهرة الاختلاق (Hallucination)"
+        };
+      }
+
+      if (clean.includes("برومبت") || clean.includes("موجه") || clean.includes("أتعامل")) {
+        pendingQuizTopic = "lesson2";
+        return {
+          text: `${prefix}${teacherLessons["2"].reply}`,
+          meta: "شرح المعلم: فن كتابة الموجه"
+        };
+      }
+
+      if (clean.includes("ذكاء") || clean.includes("نموذج")) {
+        return {
+          text: `${prefix}بأسلوب المعلم: النموذج اللغوي يتعلم أنماط اللغة من نصوص ضخمة، ثم يقسّم كلامك إلى رموز (Tokens) ويتنبأ بأفضل رد بناءً على تعليمات النظام وسياق المحادثة.
+
+جرّب الضغط على أزرار "دروس المعلم" بالأعلى لأخذك في جولة خطوة بخطوة!`,
+          meta: `تعليمات النظام + ${history.length} رسالة سابقة`
+        };
+      }
+
+      if (clean.includes("مرحبا") || clean.includes("مرحباً") || clean.includes("اهلا") || clean.includes("أهلاً")) {
+        return {
+          text: `${prefix}أهلاً بك! 👨‍💻 أنا مساعد أكواد تجريبي. اطلب مثالاً مثل دالة JavaScript أو صفحة HTML بسيطة. الأمثلة هنا محددة ولا يوجد اتصال بنموذج مباشر.`,
+          meta: "تعليمات النظام نشطة (وضع المعلم)"
+        };
+      }
+
+      return {
+        text: `${prefix}رسالة جميلة ("${userText}"). كمعلم، أنصحك دائماً بتحديد الدور والمهمة والشكل المطلوب في طلبك. في الاتصال الحقيقي عبر fetch، يولّد النموذج رداً مرناً يتأثر بتعليمات النظام الحالية وعدد الرموز في السياق (${history.length} رسائل سابقة).`,
+        meta: `توليد سياقي (${history.length} رسائل سابقة)`
+      };
+    }
+
+        // تقدير تقريبي لعدد الرموز (Tokens): كل ~3.5 أحرف أو كلمة تُحسب تقريبياً
+    function estimateTokens(text) {
+      if (!text) return 0;
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
+      const chars = text.trim().length;
+      return Math.max(words, Math.ceil(chars / 3.5));
+    }
+
+    // =========================================================================
+    // ٣. عناصر الواجهة والتحديث (DOM & Rendering)
+    // =========================================================================
+    const chatMessagesEl = document.getElementById("chatMessages");
+    const chatFormEl = document.getElementById("chatForm");
+    const userInputEl = document.getElementById("userInput");
+    const btnModeRule = document.getElementById("btnModeRule");
+    const btnModeLLM = document.getElementById("btnModeLLM");
+    const modeDescriptionEl = document.getElementById("modeDescription");
+    const modeBannerEl = document.getElementById("modeBanner");
+    const btnResetChat = document.getElementById("btnResetChat");
+    const systemInstructionEl = document.getElementById("systemInstructionInput");
+    const sysStatusBadgeEl = document.getElementById("sysStatusBadge");
+    const tokenCountLabelEl = document.getElementById("tokenCountLabel");
+    const tokenBarEl = document.getElementById("tokenBar");
+    const historyPreviewEl = document.getElementById("historyPreview");
+    const historyTurnsCountEl = document.getElementById("historyTurnsCount");
+    const tabInspector = document.getElementById("tabInspector");
+    const tabCode = document.getElementById("tabCode");
+    const panelInspector = document.getElementById("panelInspector");
+    const panelCode = document.getElementById("panelCode");
+    const codeDisplayEl = document.getElementById("codeDisplay");
+    const btnCopyCode = document.getElementById("btnCopyCode");
+    const copyToastEl = document.getElementById("copyToast");
+
+    codeDisplayEl.textContent = educationalCodeSnippet;
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderChat() {
+      chatMessagesEl.innerHTML = "";
+
+      if (conversationHistory.length === 0) {
+        const emptyCard = document.createElement("div");
+        emptyCard.className = "p-4 rounded-2xl bg-white border border-slate-200 text-xs text-slate-600 leading-relaxed";
+        emptyCard.innerHTML = `
+          <p class="font-bold text-slate-800 mb-1">مرحباً بك في مساعد الأكواد التفاعلي! 👨‍💻</p>
+          <p>جرّب الأزرار السريعة أو اكتب طلباً مثل <strong>كود Python يجمع رقمين</strong>. هذه نسخة تجريبية تعرض أمثلة محددة ولا تتصل بنموذج خارجي.</p>
+        `;
+        chatMessagesEl.appendChild(emptyCard);
+      } else {
+        conversationHistory.forEach((msg) => {
+          const isUser = msg.role === "user";
+          const wrapper = document.createElement("div");
+          wrapper.className = `flex flex-col ${isUser ? "items-start" : "items-end"}`;
+
+          const bubble = document.createElement("div");
+          bubble.className = isUser
+            ? "max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-indigo-600 text-white text-sm shadow-sm"
+            : "max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-white border border-slate-200 text-slate-800 text-sm shadow-sm whitespace-pre-wrap break-words";
+          bubble.textContent = msg.text;
+          wrapper.appendChild(bubble);
+
+          if (!isUser && msg.meta) {
+            const meta = document.createElement("span");
+            meta.className = "text-[10px] text-slate-400 mt-1 px-1";
+            meta.textContent = msg.meta;
+            wrapper.appendChild(meta);
+          }
+
+          chatMessagesEl.appendChild(wrapper);
+        });
+      }
+
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      renderInspector();
+    }
+
+    function renderInspector() {
+      // حساب الرموز التقديرية (تعليمات النظام + كامل السجل)
+      const sysText = systemInstructionEl.value || "";
+      const historyText = conversationHistory.map((m) => m.text).join(" ");
+      const totalTokens = estimateTokens(sysText) + estimateTokens(historyText);
+      const maxTokens = 4096;
+      const pct = Math.min(100, Math.round((totalTokens / maxTokens) * 100));
+
+      tokenCountLabelEl.textContent = `${totalTokens} / ${maxTokens}`;
+      tokenBarEl.style.width = `${pct}%`;
+
+      historyTurnsCountEl.textContent = `${conversationHistory.length} رسائل`;
+      historyPreviewEl.innerHTML = "";
+
+      if (conversationHistory.length === 0) {
+        historyPreviewEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-slate-400 text-center">المصفوفة فارغة حالياً []</div>`;
+        return;
+      }
+
+      conversationHistory.forEach((msg, index) => {
+        const row = document.createElement("div");
+        row.className = "p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2";
+        const badgeClass = msg.role === "user"
+          ? "bg-indigo-100 text-indigo-700"
+          : "bg-emerald-100 text-emerald-700";
+
+        row.innerHTML = `
+          <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${badgeClass}">${msg.role}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-slate-700 break-words">${escapeHtml(msg.text)}</p>
+            <span class="text-[10px] text-slate-400 font-mono">index: ${index} • ~${estimateTokens(msg.text)} tokens</span>
+          </div>
+        `;
+        historyPreviewEl.appendChild(row);
+      });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      if (mode === "rule") {
+        btnModeRule.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm";
+        btnModeLLM.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+        modeBannerEl.className = "px-4 py-2.5 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between gap-2 text-xs";
+        modeDescriptionEl.innerHTML = 'الوضع الحالي: <strong>روبوت القواعد</strong> — يبحث عن كلمات مفتاحية محددة مسبقاً فقط.';
+        sysStatusBadgeEl.textContent = "معطّلة في وضع القواعد";
+        sysStatusBadgeEl.className = "text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500";
+      } else {
+        btnModeLLM.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm";
+        btnModeRule.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+        modeBannerEl.className = "px-4 py-2.5 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between gap-2 text-xs";
+        modeDescriptionEl.innerHTML = 'الوضع الحالي: <strong>مساعد الأكواد (محاكاة محلية)</strong> — يعرض أمثلة تعليمية محددة فقط.';
+        sysStatusBadgeEl.textContent = "نشطة الآن";
+        sysStatusBadgeEl.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold";
+      }
+    }
+
+    function handleUserMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      let replyObj;
+      if (currentMode === "rule") {
+        replyObj = getRuleBasedReply(trimmed);
+      } else {
+        replyObj = simulateLLMReply(trimmed, systemInstructionEl.value, conversationHistory);
+      }
+
+      conversationHistory.push({ role: "user", text: trimmed });
+      conversationHistory.push({ role: "model", text: replyObj.text, meta: replyObj.meta });
+      renderChat();
+    }
+
+    // =========================================================================
+    // ٤. ربط الأحداث (Event Listeners)
+    // =========================================================================
+    chatFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleUserMessage(userInputEl.value);
+      userInputEl.value = "";
+      userInputEl.focus();
+    });
+
+    btnModeRule.addEventListener("click", () => setMode("rule"));
+    btnModeLLM.addEventListener("click", () => setMode("llm"));
+
+    btnResetChat.addEventListener("click", () => {
+      conversationHistory = [];
+      pendingQuizTopic = null;
+      renderChat();
+    });
+
+    systemInstructionEl.addEventListener("input", renderInspector);
+
+    document.querySelectorAll(".teacher-lesson").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lessonId = btn.getAttribute("data-lesson");
+        const lesson = teacherLessons[lessonId];
+        if (!lesson) return;
+        // التبديل تلقائياً لوضع النموذج اللغوي ليتمكن المعلم من الشرح التفاعلي
+        if (currentMode !== "llm") {
+          setMode("llm");
+        }
+        conversationHistory.push({ role: "user", text: lesson.prompt });
+        conversationHistory.push({ role: "model", text: lesson.reply, meta: `درس المعلم رقم ${lessonId}` });
+        pendingQuizTopic = lesson.quiz;
+        renderChat();
+      });
+    });
+
+    document.querySelectorAll(".quick-prompt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const promptText = btn.getAttribute("data-prompt");
+        handleUserMessage(promptText);
+      });
+    });
+
+    tabInspector.addEventListener("click", () => {
+      tabInspector.className = "px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-700";
+      tabCode.className = "px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+      panelInspector.classList.remove("hidden");
+      panelCode.classList.add("hidden");
+    });
+
+    tabCode.addEventListener("click", () => {
+      tabCode.className = "px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-700";
+      tabInspector.className = "px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+      panelCode.classList.remove("hidden");
+      panelInspector.classList.add("hidden");
+    });
+
+    btnCopyCode.addEventListener("click", () => {
+      const showCopied = () => {
+        copyToastEl.classList.remove("hidden");
+        setTimeout(() => copyToastEl.classList.add("hidden"), 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(educationalCodeSnippet).then(showCopied).catch(() => {
+          fallbackCopy();
+        });
+      } else {
+        fallbackCopy();
+      }
+      function fallbackCopy() {
+        const ta = document.createElement("textarea");
+        ta.value = educationalCodeSnippet;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showCopied();
+      }
+    });
+
+    // التهيئة الأولية عند فتح الصفحة
+    setMode("llm");
+    renderChat();
+  </script>
+</body>
+</html>
